@@ -1,127 +1,101 @@
-"""Tests for configuration settings."""
+"""Tests for config.py — settings loading, grid point lookup, constants."""
+
+from __future__ import annotations
 
 import os
-import pytest
-from pathlib import Path
 
-from polymarket_trader.config.settings import (
+import pytest
+
+from config import (
+    CITY_GRID_POINTS,
+    MAX_DAILY_LOSS,
+    MAX_DRAWDOWN_TOTAL,
+    MAX_POSITION_SINGLE_MARKET,
+    MAX_TOTAL_EXPOSURE,
+    MIN_BANKROLL,
+    UNIQUE_GRID_POINTS,
+    WEATHER_KEYWORDS,
+    GridPoint,
     Settings,
-    ArbitrageSettings,
-    StatArbSettings,
-    RiskSettings,
 )
 
 
-class TestArbitrageSettings:
-    """Tests for ArbitrageSettings."""
-    
-    def test_defaults(self):
-        """Test default values."""
-        settings = ArbitrageSettings()
-        
-        assert settings.poll_interval == 2.0
-        assert settings.min_profit == 0.01
-        assert settings.max_position == 100.0
-    
-    def test_validation(self):
-        """Test validation constraints."""
-        # Valid settings
-        settings = ArbitrageSettings(
-            poll_interval=1.0,
-            min_profit=0.05,
-            max_position=500.0,
-        )
-        assert settings.poll_interval == 1.0
-        
-        # Invalid poll_interval (too low)
-        with pytest.raises(ValueError):
-            ArbitrageSettings(poll_interval=0.1)
+class TestRiskConstants:
+    def test_position_limit(self):
+        assert MAX_POSITION_SINGLE_MARKET == 0.10
+
+    def test_total_exposure(self):
+        assert MAX_TOTAL_EXPOSURE == 0.50
+
+    def test_daily_loss(self):
+        assert MAX_DAILY_LOSS == 0.05
+
+    def test_drawdown(self):
+        assert MAX_DRAWDOWN_TOTAL == 0.15
+
+    def test_min_bankroll(self):
+        assert MIN_BANKROLL == 50.0
 
 
-class TestStatArbSettings:
-    """Tests for StatArbSettings."""
-    
-    def test_defaults(self):
-        """Test default values."""
-        settings = StatArbSettings()
-        
-        assert settings.zscore_entry == 2.0
-        assert settings.zscore_exit == 0.5
-        assert settings.lookback_days == 30
+class TestCityGridPoints:
+    def test_has_major_cities(self):
+        expected = ["new york", "nyc", "los angeles", "chicago", "miami", "boston"]
+        for city in expected:
+            assert city in CITY_GRID_POINTS, f"Missing city: {city}"
+
+    def test_grid_point_structure(self):
+        gp = CITY_GRID_POINTS["nyc"]
+        assert isinstance(gp, GridPoint)
+        assert gp.office == "OKX"
+        assert isinstance(gp.grid_x, int)
+        assert isinstance(gp.grid_y, int)
+        assert len(gp.station_id) == 4
+
+    def test_aliases_match(self):
+        """NYC and 'new york' should point to the same grid point."""
+        assert CITY_GRID_POINTS["nyc"].office == CITY_GRID_POINTS["new york"].office
+        assert CITY_GRID_POINTS["nyc"].grid_x == CITY_GRID_POINTS["new york"].grid_x
+
+    def test_unique_grid_points_deduplicated(self):
+        """UNIQUE_GRID_POINTS should have fewer entries than CITY_GRID_POINTS."""
+        assert len(UNIQUE_GRID_POINTS) < len(CITY_GRID_POINTS)
+        assert len(UNIQUE_GRID_POINTS) > 0
+
+    def test_at_least_20_unique_cities(self):
+        # Counting by unique (office, gridX, gridY) combos
+        assert len(UNIQUE_GRID_POINTS) >= 20
 
 
-class TestRiskSettings:
-    """Tests for RiskSettings."""
-    
-    def test_defaults(self):
-        """Test default risk limits."""
-        settings = RiskSettings()
-        
-        assert settings.max_position_size == 100.0
-        assert settings.max_portfolio_exposure == 1000.0
-        assert settings.daily_loss_limit == 50.0
-        assert settings.stop_loss_pct == 0.20
+class TestWeatherKeywords:
+    def test_has_basic_keywords(self):
+        for kw in ["temperature", "snow", "rain", "precipitation", "hurricane"]:
+            assert kw in WEATHER_KEYWORDS
+
+    def test_all_lowercase(self):
+        for kw in WEATHER_KEYWORDS:
+            assert kw == kw.lower()
 
 
 class TestSettings:
-    """Tests for main Settings class."""
-    
-    def test_private_key_validation(self):
-        """Test private key format validation."""
-        # With 0x prefix
-        os.environ["PRIVATE_KEY"] = "0x1234567890abcdef"
-        settings = Settings()
-        assert settings.get_private_key() == "1234567890abcdef"
-        
-        # Clean up
-        del os.environ["PRIVATE_KEY"]
-    
-    def test_funder_address_validation(self):
-        """Test funder address validation."""
-        os.environ["PRIVATE_KEY"] = "testkey"
-        
-        # Valid address
-        os.environ["FUNDER_ADDRESS"] = "0x" + "a" * 40
-        settings = Settings()
-        assert settings.funder_address == "0x" + "a" * 40
-        
-        # Empty address should be None
-        os.environ["FUNDER_ADDRESS"] = ""
-        settings = Settings()
-        assert settings.funder_address is None
-        
-        # Clean up
-        del os.environ["PRIVATE_KEY"]
-        if "FUNDER_ADDRESS" in os.environ:
-            del os.environ["FUNDER_ADDRESS"]
-    
-    def test_is_testnet(self):
-        """Test testnet detection."""
-        os.environ["PRIVATE_KEY"] = "testkey"
-        
-        # Mainnet (default)
-        settings = Settings()
-        assert settings.is_testnet is False
-        
-        # Testnet
-        os.environ["CHAIN_ID"] = "80001"
-        settings = Settings()
-        assert settings.is_testnet is True
-        
-        # Clean up
-        del os.environ["PRIVATE_KEY"]
-        del os.environ["CHAIN_ID"]
-    
-    def test_nested_settings(self):
-        """Test nested settings are properly initialized."""
-        os.environ["PRIVATE_KEY"] = "testkey"
-        
-        settings = Settings()
-        
-        # Check nested settings exist
-        assert isinstance(settings.arbitrage, ArbitrageSettings)
-        assert isinstance(settings.stat_arb, StatArbSettings)
-        assert isinstance(settings.risk, RiskSettings)
-        
-        # Clean up
-        del os.environ["PRIVATE_KEY"]
+    def test_defaults(self):
+        """Settings should load with sensible defaults (no .env needed)."""
+        s = Settings(
+            polymarket_api_key="test",
+            polymarket_secret="test",
+            private_key="abcdef1234567890",
+        )
+        assert s.dry_run is True
+        assert s.bankroll == 500.0
+        assert s.edge_threshold == 0.08
+        assert s.clob_host == "https://clob.polymarket.com"
+        assert s.chain_id == 137
+
+    def test_env_override(self, monkeypatch):
+        monkeypatch.setenv("BANKROLL", "1000")
+        monkeypatch.setenv("EDGE_THRESHOLD", "0.10")
+        monkeypatch.setenv("DRY_RUN", "false")
+        monkeypatch.setenv("PRIVATE_KEY", "abc123")
+        s = Settings()
+        assert s.bankroll == 1000.0
+        assert s.edge_threshold == 0.10
+        assert s.dry_run is False

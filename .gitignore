@@ -48,17 +48,13 @@ htmlcov/
 logs/
 *.log
 
-# Data files
-data/
+# Data files — keep calibration.json tracked, exclude runtime data
+data/trades.db
+data/trades.db-journal
 *.csv
 *.parquet
 *.pkl
 *.joblib
-
-# ML models
-models/*.pkl
-models/*.joblib
-models/*.xgb
 
 # Jupyter
 .ipynb_checkpoints/

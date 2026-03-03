@@ -1,0 +1,51 @@
+{
+  "high_temp": {
+    "24": {"mean_bias": -0.5, "std_dev_multiplier": 1.0, "probability_offset": 0.01, "sample_size": 1000},
+    "48": {"mean_bias": -1.0, "std_dev_multiplier": 1.05, "probability_offset": 0.02, "sample_size": 900},
+    "72": {"mean_bias": -1.5, "std_dev_multiplier": 1.10, "probability_offset": 0.03, "sample_size": 800},
+    "96": {"mean_bias": -1.8, "std_dev_multiplier": 1.15, "probability_offset": 0.03, "sample_size": 700},
+    "120": {"mean_bias": -2.0, "std_dev_multiplier": 1.20, "probability_offset": 0.04, "sample_size": 600}
+  },
+  "low_temp": {
+    "24": {"mean_bias": 0.3, "std_dev_multiplier": 1.0, "probability_offset": -0.01, "sample_size": 1000},
+    "48": {"mean_bias": 0.5, "std_dev_multiplier": 1.05, "probability_offset": -0.01, "sample_size": 900},
+    "72": {"mean_bias": 0.8, "std_dev_multiplier": 1.10, "probability_offset": -0.02, "sample_size": 800},
+    "96": {"mean_bias": 1.0, "std_dev_multiplier": 1.15, "probability_offset": -0.02, "sample_size": 700},
+    "120": {"mean_bias": 1.2, "std_dev_multiplier": 1.20, "probability_offset": -0.03, "sample_size": 600}
+  },
+  "temperature": {
+    "24": {"mean_bias": -0.3, "std_dev_multiplier": 1.0, "probability_offset": 0.01, "sample_size": 1000},
+    "48": {"mean_bias": -0.8, "std_dev_multiplier": 1.05, "probability_offset": 0.02, "sample_size": 900},
+    "72": {"mean_bias": -1.2, "std_dev_multiplier": 1.10, "probability_offset": 0.02, "sample_size": 800},
+    "96": {"mean_bias": -1.5, "std_dev_multiplier": 1.15, "probability_offset": 0.03, "sample_size": 700},
+    "120": {"mean_bias": -1.8, "std_dev_multiplier": 1.20, "probability_offset": 0.03, "sample_size": 600}
+  },
+  "precipitation_prob": {
+    "24": {"mean_bias": 0.0, "std_dev_multiplier": 1.0, "probability_offset": -0.01, "sample_size": 1200},
+    "48": {"mean_bias": 0.0, "std_dev_multiplier": 1.0, "probability_offset": -0.02, "sample_size": 1100},
+    "72": {"mean_bias": 0.0, "std_dev_multiplier": 1.0, "probability_offset": -0.03, "sample_size": 1000},
+    "96": {"mean_bias": 0.0, "std_dev_multiplier": 1.0, "probability_offset": -0.04, "sample_size": 800},
+    "120": {"mean_bias": 0.0, "std_dev_multiplier": 1.0, "probability_offset": -0.05, "sample_size": 600}
+  },
+  "precipitation_amount": {
+    "24": {"mean_bias": 0.5, "std_dev_multiplier": 1.05, "probability_offset": -0.01, "sample_size": 800},
+    "48": {"mean_bias": 1.0, "std_dev_multiplier": 1.10, "probability_offset": -0.02, "sample_size": 700},
+    "72": {"mean_bias": 1.5, "std_dev_multiplier": 1.15, "probability_offset": -0.03, "sample_size": 600},
+    "96": {"mean_bias": 2.0, "std_dev_multiplier": 1.20, "probability_offset": -0.04, "sample_size": 500},
+    "120": {"mean_bias": 2.5, "std_dev_multiplier": 1.25, "probability_offset": -0.05, "sample_size": 400}
+  },
+  "snowfall": {
+    "24": {"mean_bias": 1.0, "std_dev_multiplier": 1.10, "probability_offset": -0.02, "sample_size": 400},
+    "48": {"mean_bias": 2.0, "std_dev_multiplier": 1.20, "probability_offset": -0.03, "sample_size": 350},
+    "72": {"mean_bias": 3.0, "std_dev_multiplier": 1.30, "probability_offset": -0.05, "sample_size": 300},
+    "96": {"mean_bias": 4.0, "std_dev_multiplier": 1.40, "probability_offset": -0.06, "sample_size": 250},
+    "120": {"mean_bias": 5.0, "std_dev_multiplier": 1.50, "probability_offset": -0.08, "sample_size": 200}
+  },
+  "rain": {
+    "24": {"mean_bias": 0.5, "std_dev_multiplier": 1.05, "probability_offset": -0.01, "sample_size": 800},
+    "48": {"mean_bias": 1.0, "std_dev_multiplier": 1.10, "probability_offset": -0.02, "sample_size": 700},
+    "72": {"mean_bias": 1.5, "std_dev_multiplier": 1.15, "probability_offset": -0.03, "sample_size": 600},
+    "96": {"mean_bias": 2.0, "std_dev_multiplier": 1.20, "probability_offset": -0.04, "sample_size": 500},
+    "120": {"mean_bias": 2.5, "std_dev_multiplier": 1.25, "probability_offset": -0.05, "sample_size": 400}
+  }
+}
